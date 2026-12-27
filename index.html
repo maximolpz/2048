@@ -365,37 +365,30 @@
     #touch-pads {
       position: absolute;
       bottom: 0; left: 0; right: 0;
-      height: 20%;
-      min-height: 110px;
+      height: 28%;
+      min-height: 150px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      padding: 6px;
+      gap: 0;
+      padding: 0;
       z-index: 6;
+      touch-action: none;
     }
     .pad {
-      border: 3px solid rgba(255,255,255,0.28);
-      border-radius: 6px;
-      background: rgba(15, 10, 30, 0.42);
+      border: none;
+      background: transparent;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 10px;
-      font-size: 9px;
-      color: rgba(255,255,255,0.75);
-      transition: transform 0.04s, background 0.04s;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-size: 7px;
+      color: rgba(255,255,255,0.45);
+      text-shadow: 0 1px 2px #000;
       cursor: pointer;
     }
-    .pad[data-lane="0"] { border-color: var(--green); }
-    .pad[data-lane="1"] { border-color: var(--red); }
-    .pad[data-lane="2"] { border-color: var(--yellow); }
-    .pad[data-lane="3"] { border-color: var(--blue); }
-
-    .pad.pressed[data-lane="0"] { background: rgba(57,255,20,0.45); transform: scale(0.95); }
-    .pad.pressed[data-lane="1"] { background: rgba(255,46,77,0.45); transform: scale(0.95); }
-    .pad.pressed[data-lane="2"] { background: rgba(255,230,0,0.45); transform: scale(0.95); }
-    .pad.pressed[data-lane="3"] { background: rgba(46,140,255,0.45); transform: scale(0.95); }
+    .pad.pressed {
+      background: transparent;
+    }
 
     /* RESULTADOS */
     .btn-pixel {
@@ -1321,205 +1314,92 @@
       ctx.restore();
     }
 
-    function drawStage(w, h, now) {
-      const horizonY = h * 0.28;
+    function drawGem3D(x, y, scale, lane, isStarPower) {
+      const rx = 28 * scale;
+      const ry = 12.5 * scale;
+      const color = isStarPower ? '#00f0ff' : LANE_COLORS[lane];
+      const dark = isStarPower ? '#064e78' : LANE_DARK_COLORS[lane];
 
-      // Estructura metálica superior (Truss)
-      ctx.fillStyle = '#181424';
-      ctx.fillRect(0, 0, w, 16);
-      ctx.strokeStyle = '#4e4766';
-      ctx.lineWidth = 2;
-      for (let x = 0; x < w; x += 22) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0); ctx.lineTo(x + 11, 16);
-        ctx.lineTo(x + 22, 0);
-        ctx.stroke();
-      }
+      ctx.save();
+      ctx.translate(x, y);
 
-      // Reflectores 80s barriendo el estadio
-      for (let i = 0; i < 5; i++) {
-        const bx = (w / 6) * (i + 1);
-        const angle = Math.sin(now * 1.8 + i * 1.25) * 0.36;
-        ctx.save();
-        ctx.translate(bx, 14);
-        // Carcasa del foco
-        ctx.fillStyle = '#2b2538';
-        ctx.fillRect(-7, -4, 14, 10);
-        ctx.rotate(angle);
-        const lightColor = i % 3 === 0 ? '255,46,147' : (i % 3 === 1 ? '0,240,255' : '255,204,0');
-        ctx.fillStyle = `rgba(${lightColor},${0.13 + stagePulse * 0.14})`;
-        ctx.beginPath();
-        ctx.moveTo(-10, 0);
-        ctx.lineTo(10, 0);
-        ctx.lineTo(64, horizonY + 35);
-        ctx.lineTo(-64, horizonY + 35);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Torres de amplificadores tipo Marshall apilados
-      const drawAmpStack = (x, y) => {
-        ctx.fillStyle = '#111018';
-        ctx.fillRect(x, y, 52, 76);
-        ctx.strokeStyle = '#3b374a';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 52, 76);
-        // 2 gabinetes con rejilla y logo dorado
-        for (let r = 0; r < 2; r++) {
-          const gy = y + 6 + r * 35;
-          ctx.fillStyle = '#22202d';
-          ctx.fillRect(x + 5, gy, 42, 29);
-          // Perillas / franja dorada
-          ctx.fillStyle = '#d4a62a';
-          ctx.fillRect(x + 5, gy, 42, 4);
-          ctx.fillStyle = '#fff5cc';
-          ctx.fillRect(x + 17, gy + 12, 18, 4);
-        }
-      };
-      drawAmpStack(6, horizonY - 76);
-      drawAmpStack(w - 58, horizonY - 76);
-
-      // Batería pixelada central en el fondo
-      const dcx = w / 2;
-      const dcy = horizonY - 22;
-      ctx.fillStyle = '#1e192c';
+      // Base oscura inferior para volumen 3D
+      ctx.fillStyle = '#09070d';
       ctx.beginPath();
-      ctx.arc(dcx, dcy, 18, 0, Math.PI * 2);
+      ctx.ellipse(0, 4 * scale, rx + 2 * scale, ry + 1.5 * scale, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#c8c0d8';
-      ctx.lineWidth = 2.5;
+
+      // Bisel exterior del color del carril
+      ctx.fillStyle = dark;
+      ctx.beginPath();
+      ctx.ellipse(0, 1.5 * scale, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#f2eefc';
+      ctx.lineWidth = Math.max(1.2, 2.2 * scale);
+      ctx.beginPath();
+      ctx.ellipse(0, -1 * scale, rx * 0.94, ry * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#ff2e93';
-      ctx.fillRect(dcx - 6, dcy - 2, 12, 4);
-      // Platillos dorados
-      ctx.fillStyle = '#f5c742';
-      ctx.fillRect(dcx - 32, dcy - 22, 16, 3);
-      ctx.fillRect(dcx + 16, dcy - 22, 16, 3);
 
-      // Llamaradas sutiles en la base cuando el combo es alto
-      if (combo >= 10) {
-        const intensity = Math.min(1, combo / 30);
-        for (let f = 0; f < 4; f++) {
-          const fx = f < 2 ? 22 + f * 32 : w - 54 + (f - 2) * 32;
-          const fh = 18 + Math.sin(now * 18 + f * 2) * 10 + intensity * 26;
-          const fGrad = ctx.createLinearGradient(fx, horizonY, fx, horizonY - fh);
-          fGrad.addColorStop(0, 'rgba(255,90,0,0.85)');
-          fGrad.addColorStop(1, 'rgba(255,230,0,0)');
-          ctx.fillStyle = fGrad;
-          ctx.beginPath();
-          ctx.moveTo(fx - 12, horizonY);
-          ctx.lineTo(fx, horizonY - fh);
-          ctx.lineTo(fx + 12, horizonY);
-          ctx.fill();
-        }
-      }
+      // Reflejo metálico superior
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.15, -3.5 * scale, rx * 0.52, ry * 0.36, -0.1, 0, Math.PI * 2);
+      ctx.fill();
 
-      // Público saltando con manos/cuernos rockeros
-      const crowdCount = Math.floor(w / 14);
-      for (let i = 0; i < crowdCount; i++) {
-        const bounce = Math.abs(Math.sin(now * 7.5 + i * 0.7)) * (4 + stagePulse * 9);
-        ctx.fillStyle = i % 3 === 0 ? '#180a2b' : '#0b0517';
-        const px = i * 14;
-        ctx.fillRect(px, horizonY - 12 - bounce, 10, 14);
-        ctx.fillRect(px + 2, horizonY - 18 - bounce, 6, 6);
-        if (i % 4 === 1) {
-          // Brazos en alto haciendo cuernos
-          ctx.fillRect(px - 2, horizonY - 22 - bounce, 2, 10);
-          ctx.fillRect(px + 10, horizonY - 22 - bounce, 2, 10);
-        }
-      }
+      // Tapón central blanco brillante estilo Guitar Hero
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = Math.max(1, 1.5 * scale);
+      ctx.beginPath();
+      ctx.ellipse(0, -1.5 * scale, rx * 0.34, ry * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
     }
 
     function drawReceptor3D(x, y, lane, pressed) {
-      const rx = 28;
-      const ry = 13;
       const color = LANE_COLORS[lane];
       const dark = LANE_DARK_COLORS[lane];
+      const scale = pressed ? 1.08 : 1;
+      const rx = 31 * scale;
+      const ry = 13.5 * scale;
 
       ctx.save();
-      ctx.translate(x, y + (pressed ? 3 : 0));
+      ctx.translate(x, y);
 
-      // Sombra / base metálica
-      ctx.fillStyle = '#09070d';
+      // Lengüeta inferior 3D estilo Guitar Hero Mobile
+      ctx.fillStyle = pressed ? color : dark;
+      ctx.strokeStyle = '#d8d2e8';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(0, 5, rx + 3, ry + 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 14 * scale, rx * 0.72, ry * 0.68, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
 
-      // Anillo metálico cromado exterior
-      ctx.fillStyle = pressed ? color : '#3f3a4f';
-      ctx.strokeStyle = pressed ? '#fff' : '#b7b0c9';
-      ctx.lineWidth = 2.5;
+      // Aro metálico exterior
+      ctx.fillStyle = '#231e30';
+      ctx.strokeStyle = pressed ? '#ffffff' : '#c8c2d6';
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Borde de color del carril
+      // Bisel iluminado del carril
       ctx.strokeStyle = color;
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = pressed ? 6 : 4;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rx - 4, ry - 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rx * 0.82, ry * 0.78, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Centro oscuro hundido (se ilumina al presionar)
-      ctx.fillStyle = pressed ? '#ffffff' : dark;
+      // Centro hundido
+      ctx.fillStyle = pressed ? color : '#110c1c';
       ctx.beginPath();
-      ctx.ellipse(0, 1, rx - 10, ry - 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (!pressed) {
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.beginPath();
-        ctx.ellipse(0, 1.5, rx - 13, ry - 6.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawGem3D(x, y, scale, lane, isSustaining) {
-      const rx = 25 * scale;
-      const ry = 11.5 * scale;
-      const color = LANE_COLORS[lane];
-      const dark = LANE_DARK_COLORS[lane];
-
-      ctx.save();
-      ctx.translate(x, y);
-
-      if (isSustaining) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 18;
-      }
-
-      // Base cilíndrica oscura en 3D
-      ctx.fillStyle = '#0d0b12';
-      ctx.beginPath();
-      ctx.ellipse(0, 5.5 * scale, rx * 1.04, ry * 1.02, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Aro inferior metálico / borde brillante
-      ctx.fillStyle = dark;
-      ctx.strokeStyle = '#e8e8e8';
-      ctx.lineWidth = Math.max(1.2, 2 * scale);
-      ctx.beginPath();
-      ctx.ellipse(0, 2.5 * scale, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cuerpo principal del disco de color intenso
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx * 0.94, ry * 0.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Tapa blanca elevada en el centro con reflejo de luz (estilo Guitar Hero)
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(0, -1.6 * scale, rx * 0.56, ry * 0.52, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      ctx.beginPath();
-      ctx.ellipse(-rx * 0.16, -3 * scale, rx * 0.24, ry * 0.16, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rx * 0.55, ry * 0.52, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -1591,8 +1471,8 @@
       const cfg = DIFF_CONFIG[currentDiff];
       const w = canvas.width;
       const h = canvas.height;
-      const horizonY = h * 0.28;
-      const hitY = h * 0.78;
+      const horizonY = h * 0.34;
+      const hitY = h * 0.87;
 
       stagePulse *= 0.88;
       screenShake *= 0.85;
@@ -1634,16 +1514,16 @@
       // 1) Fondo psicodélico animado sutil
       drawPsychedelicBackground(w, h, now);
 
-      // 2) Escenario de rock 80s detallado
-      drawStage(w, h, now);
-
-      // 3) Autopista oscura semitransparente (fretboard)
+      // 3) Autopista oscura semitransparente (fretboard) hasta el borde inferior
       const topL = (w - w * 0.28) / 2;
       const topR = w - topL;
-      const botL = (w - w * 0.94) / 2;
+      const botL = (w - w * 0.96) / 2;
       const botR = w - botL;
 
-      ctx.fillStyle = 'rgba(10, 7, 20, 0.78)';
+      const boardGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      boardGrad.addColorStop(0, 'rgba(18, 13, 24, 0.9)');
+      boardGrad.addColorStop(1, 'rgba(28, 19, 16, 0.94)');
+      ctx.fillStyle = boardGrad;
       ctx.beginPath();
       ctx.moveTo(topL, horizonY);
       ctx.lineTo(topR, horizonY);
@@ -1654,7 +1534,7 @@
 
       // Bordes metálicos cromados
       ctx.strokeStyle = '#d9d9e6';
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(topL, horizonY); ctx.lineTo(botL, h);
       ctx.moveTo(topR, horizonY); ctx.lineTo(botR, h);
@@ -1673,8 +1553,8 @@
       for (let i = 0; i < fretCount; i++) {
         const p = Math.pow((i + fretScroll) / fretCount, 1.5);
         const y = horizonY + (h - horizonY) * p;
-        const fw = w * 0.28 + (w * 0.94 - w * 0.28) * p;
-        ctx.strokeStyle = 'rgba(215, 220, 240, 0.24)';
+        const fw = w * 0.28 + (w * 0.96 - w * 0.28) * p;
+        ctx.strokeStyle = 'rgba(215, 220, 240, 0.28)';
         ctx.lineWidth = 1 + p * 2.5;
         ctx.beginPath();
         ctx.moveTo((w - fw) / 2, y);

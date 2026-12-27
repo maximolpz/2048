@@ -497,7 +497,7 @@
       <div id="load-song-title" class="logo" style="font-size:13px;"></div>
       <div id="load-msg" class="load-msg">SINCRONIZANDO RITMO...</div>
       <div class="spinner-box"><div id="spinner-fill" class="spinner-fill"></div></div>
-      <div id="load-sub" class="load-sub">Analizando batería, bajo y guitarras del MP3...</div>
+      <div id="load-sub" class="load-sub">Cargando audio y chart de la canción...</div>
       <button id="cancel-load-btn" class="btn-pixel hidden">VOLVER</button>
     </section>
 
@@ -567,15 +567,15 @@
     // LISTA DE 30 CANCIONES (ubicadas en carpeta canciones/)
     // =========================================================
     const SONGS = [
-      { id: "01", title: "Sweet Child O' Mine", artist: "Guns N' Roses", file: "canciones/01.mp3" },
-      { id: "02", title: "Back In Black", artist: "AC/DC", file: "canciones/02.mp3" },
-      { id: "03", title: "We're Not Gonna Take It", artist: "Twisted Sister", file: "canciones/03.mp3" },
-      { id: "04", title: "Breaking The Law", artist: "Judas Priest", file: "canciones/04.mp3" },
-      { id: "05", title: "Talk Dirty To Me", artist: "Poison", file: "canciones/05.mp3" },
-      { id: "06", title: "Rock You Like A Hurricane", artist: "Scorpions", file: "canciones/06.mp3" },
-      { id: "07", title: "Dream Warriors", artist: "Dokken", file: "canciones/07.mp3" },
-      { id: "08", title: "Sharp Dressed Man", artist: "ZZ Top", file: "canciones/08.mp3" },
-      { id: "09", title: "Madalaine", artist: "Winger", file: "canciones/09.mp3" },
+      { id: "01", title: "Sweet Child O' Mine", artist: "Guns N' Roses", file: "canciones/1.mp3" },
+      { id: "02", title: "Back In Black", artist: "AC/DC", file: "canciones/2.mp3" },
+      { id: "03", title: "We're Not Gonna Take It", artist: "Twisted Sister", file: "canciones/3.mp3" },
+      { id: "04", title: "Breaking The Law", artist: "Judas Priest", file: "canciones/4.mp3" },
+      { id: "05", title: "Talk Dirty To Me", artist: "Poison", file: "canciones/5.mp3" },
+      { id: "06", title: "Rock You Like A Hurricane", artist: "Scorpions", file: "canciones/6.mp3" },
+      { id: "07", title: "Dream Warriors", artist: "Dokken", file: "canciones/7.mp3" },
+      { id: "08", title: "Sharp Dressed Man", artist: "ZZ Top", file: "canciones/8.mp3" },
+      { id: "09", title: "Madalaine", artist: "Winger", file: "canciones/9.mp3" },
       { id: "10", title: "Sweet Lady Luck", artist: "Whitesnake", file: "canciones/10.mp3" },
       { id: "11", title: "Modern Day Cowboy", artist: "Tesla", file: "canciones/11.mp3" },
       { id: "12", title: "Eye Of The Tiger", artist: "Survivor", file: "canciones/12.mp3" },
@@ -981,31 +981,42 @@
         fill.style.width = '75%';
 
         audioBuffer = await audioCtx.decodeAudioData(arrayBuf);
-        notes = buildChartFromBuffer(audioBuffer, currentDiff);
-        fill.style.width = '100%';
 
+        // Chart fijo por canción: charts/1.json, charts/2.json, etc.
+        const chartResp = await fetch(`charts/${Number(song.id)}.json`);
+        if (!chartResp.ok) throw new Error(`No se encontró charts/${Number(song.id)}.json`);
+        const chartData = await chartResp.json();
+        if (!Array.isArray(chartData.notes) || !chartData.notes.length) {
+          throw new Error('El chart está vacío o tiene un formato inválido');
+        }
+
+        // Las dificultades reducen la densidad sin modificar los timestamps.
+        const minGap = DIFF_CONFIG[currentDiff].minGap;
+        let lastKept = -Infinity;
+        notes = chartData.notes
+          .filter(n => Number.isFinite(n.time) && Number.isInteger(n.lane) && n.lane >= 0 && n.lane < 4)
+          .filter(n => {
+            if (n.time - lastKept < minGap) return false;
+            lastKept = n.time;
+            return true;
+          })
+          .map(n => ({
+            time: Number(n.time) + Number(chartData.offset || 0),
+            lane: n.lane,
+            duration: Math.max(0, Number(n.duration) || 0),
+            hit: false, missed: false, holdActive: false, holdBroken: false
+          }));
+
+        if (!notes.length) throw new Error('No hay notas válidas para esta dificultad');
+        fill.style.width = '100%';
+        document.getElementById('load-sub').textContent =
+          `${notes.length} notas cargadas · BPM ${chartData.bpm || 'N/D'}`;
         setTimeout(() => launchGameplay(), 180);
       } catch (err) {
-        // Fallback automático a audio rock 80s sintetizado para previsualización sin MP3
-        try {
-          isDemoMode = true;
-          document.getElementById('load-msg').textContent = 'MODO DEMO (SIN MP3)';
-          document.getElementById('load-sub').textContent =
-            'Generando pista Rock 80s sintetizada para probar el juego...';
-          fill.style.width = '65%';
-
-          const demo = await createDemoRockAudioAndChart(song, currentDiff);
-          audioBuffer = demo.buffer;
-          notes = demo.chart;
-          fill.style.width = '100%';
-
-          setTimeout(() => launchGameplay(), 220);
-        } catch (demoErr) {
-          document.getElementById('load-msg').textContent = 'ERROR DE AUDIO';
-          document.getElementById('load-sub').textContent =
-            'Toca VOLVER y prueba nuevamente.';
-          document.getElementById('cancel-load-btn').classList.remove('hidden');
-        }
+        console.error('Error cargando canción/chart:', err);
+        document.getElementById('load-msg').textContent = 'ERROR AL CARGAR';
+        document.getElementById('load-sub').textContent = err.message || 'Revisá el MP3 y su chart.';
+        document.getElementById('cancel-load-btn').classList.remove('hidden');
       }
     }
 
@@ -1140,6 +1151,7 @@
       pads[lane].classList.add('pressed');
 
       const now = audioCtx.currentTime - startTime;
+      if (now < 0) return;
       const perfWindow = 0.085;
       const goodWindow = 0.165;
 
@@ -1157,7 +1169,7 @@
 
       const w = canvas.width;
       const h = canvas.height;
-      const hitY = h * 0.78;
+      const hitY = h * 0.87;
       const x = getLaneX(lane, (hitY - h * 0.28) / (h - h * 0.28), w);
 
       if (bestNote) {

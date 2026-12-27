@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PIXEL HERO 80s</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090612;
+      --panel: #140e24;
+      --border: #3d2c66;
+      --pink: #ff2e93;
+      --cyan: #00f0ff;
+      --yellow: #ffe600;
+      --green: #39ff14;
+      --red: #ff2e4d;
+      --blue: #2e8cff;
+      --text: #f5f0ff;
+      --muted: #9b8ec2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Press Start 2P', monospace;
+      touch-action: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #0b0716;
+      border-left: 2px solid #1e1538;
+      border-right: 2px solid #1e1538;
+      overflow: hidden;
+    }
+
+    /* Pantallas */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      background: linear-gradient(180deg, #130926 0%, #090612 60%, #1a0b2e 100%);
+    }
+    .hidden { display: none !important; }
+
+    /* HEADER MENU */
+    .menu-header {
+      padding: 18px 14px 12px;
+      text-align: center;
+      border-bottom: 3px solid var(--pink);
+      background: rgba(9, 6, 18, 0.85);
+      flex-shrink: 0;
+    }
+    .logo {
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--yellow);
+      text-shadow: 0 3px 0 #b85d00, 0 0 14px var(--pink);
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      font-size: 8px;
+      color: var(--cyan);
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
+
+    /* Dificultad */
+    .diff-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #100b1e;
+      border-bottom: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .diff-btn {
+      font-family: inherit;
+      font-size: 8px;
+      padding: 8px 10px;
+      background: #1d1436;
+      color: var(--muted);
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .diff-btn.active {
+      background: var(--pink);
+      color: #fff;
+      border-color: #fff;
+      box-shadow: 0 0 10px rgba(255,46,147,0.6);
+    }
+
+    /* Galería de CDs girando pixel art */
+    .song-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 24px;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+    .song-list::-webkit-scrollbar { width: 6px; }
+    .song-list::-webkit-scrollbar-thumb { background: var(--pink); }
+
+    .song-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 10px 6px 8px;
+      background: linear-gradient(180deg, #1b1230 0%, #100a1f 100%);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.12s, transform 0.08s, box-shadow 0.12s;
+      position: relative;
+    }
+    .song-card:hover, .song-card:active {
+      border-color: var(--cyan);
+      background: #231642;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+      transform: translateY(-2px);
+    }
+    .song-card:hover .cd-disc {
+      animation-duration: 1.6s;
+    }
+    .song-num {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 6px;
+      color: var(--pink);
+    }
+    .cd-disc {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      position: relative;
+      border: 2px solid #e6e0ff;
+      box-shadow: inset 0 0 0 4px rgba(0,0,0,0.45), 0 0 10px rgba(0,0,0,0.65);
+      background: conic-gradient(
+        from 0deg,
+        var(--cd-c1, #ff2e93) 0deg 50deg,
+        #1f1a33 50deg 95deg,
+        var(--cd-c2, #00f0ff) 95deg 155deg,
+        #2b2247 155deg 210deg,
+        var(--cd-c1, #ff2e93) 210deg 265deg,
+        #1f1a33 265deg 310deg,
+        var(--cd-c2, #00f0ff) 310deg 360deg
+      );
+      animation: spinCd 5s linear infinite;
+      margin-top: 6px;
+      image-rendering: pixelated;
+    }
+    .cd-disc::before {
+      content: '';
+      position: absolute;
+      inset: 15px;
+      border-radius: 50%;
+      background: var(--cd-c1, #ff2e93);
+      border: 2px solid #fff;
+    }
+    .cd-disc::after {
+      content: '';
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: #090612;
+      border: 2px solid #d4cbe8;
+    }
+    @keyframes spinCd {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .song-info {
+      width: 100%;
+      min-width: 0;
+    }
+    .song-title {
+      font-size: 6.5px;
+      line-height: 1.35;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 18px;
+    }
+    .song-artist {
+      font-size: 5.5px;
+      color: var(--cyan);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-best {
+      font-size: 5.5px;
+      color: var(--yellow);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .controls-hint {
+      font-size: 7px;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px;
+      border-top: 2px solid var(--border);
+      background: #0a0614;
+      flex-shrink: 0;
+      line-height: 1.5;
+    }
+
+    /* PANTALLA DE CARGA */
+    #loading-screen {
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      gap: 16px;
+    }
+    .spinner-box {
+      width: 180px;
+      height: 16px;
+      border: 3px solid var(--cyan);
+      background: #000;
+      padding: 2px;
+    }
+    .spinner-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--yellow));
+      transition: width 0.2s;
+    }
+    .load-msg {
+      font-size: 9px;
+      line-height: 1.6;
+      color: var(--yellow);
+    }
+    .load-sub {
+      font-size: 7px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 320px;
+    }
+    /* HUD superior estilo amplificador y medidor ROCK */
+    #hud {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 10px 0;
+      pointer-events: none;
+      z-index: 5;
+      gap: 6px;
+    }
+    .hud-box {
+      background: linear-gradient(180deg, #1a1523 0%, #0b0812 100%);
+      border: 3px solid #6b637c;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 7px;
+      line-height: 1.55;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.85), 0 4px 10px rgba(0,0,0,0.6);
+      min-width: 118px;
+    }
+    .hud-amp-label {
+      font-size: 5px;
+      color: #a89bb9;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+    .hud-score {
+      color: #8dff6a;
+      font-size: 11px;
+      text-shadow: 0 0 8px rgba(141, 255, 106, 0.7);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-combo { color: var(--cyan); margin-top: 2px; }
+    .hud-mult { color: var(--yellow); }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .rock-meter-wrap {
+      background: linear-gradient(180deg, #1d1828 0%, #0b0812 100%);
+      border: 3px solid #7e7591;
+      border-radius: 8px;
+      padding: 4px 6px 2px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rock-meter-svg {
+      width: 96px;
+      height: 54px;
+      display: block;
+    }
+    #rock-needle {
+      transform-origin: 50px 46px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #exit-btn {
+      pointer-events: auto;
+      font-family: inherit;
+      font-size: 7px;
+      padding: 5px 8px;
+      background: rgba(9,6,18,0.92);
+      color: #fff;
+      border: 2px solid var(--red);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #demo-badge {
+      background: rgba(255, 230, 0, 0.16);
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+      font-size: 5px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      animation: pulseBadge 1.4s infinite ease-in-out;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    /* Botones táctiles (Móvil + Feedback visual) */
+    #touch-pads {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 20%;
+      min-height: 110px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      z-index: 6;
+    }
+    .pad {
+      border: 3px solid rgba(255,255,255,0.28);
+      border-radius: 6px;
+      background: rgba(15, 10, 30, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      font-size: 9px;
+      color: rgba(255,255,255,0.75);
+      transition: transform 0.04s, background 0.04s;
+      cursor: pointer;
+    }
+    .pad[data-lane="0"] { border-color: var(--green); }
+    .pad[data-lane="1"] { border-color: var(--red); }
+    .pad[data-lane="2"] { border-color: var(--yellow); }
+    .pad[data-lane="3"] { border-color: var(--blue); }
+
+    .pad.pressed[data-lane="0"] { background: rgba(57,255,20,0.45); transform: scale(0.95); }
+    .pad.pressed[data-lane="1"] { background: rgba(255,46,77,0.45); transform: scale(0.95); }
+    .pad.pressed[data-lane="2"] { background: rgba(255,230,0,0.45); transform: scale(0.95); }
+    .pad.pressed[data-lane="3"] { background: rgba(46,140,255,0.45); transform: scale(0.95); }
+
+    /* RESULTADOS */
+    .btn-pixel {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, #ff4ca6 0%, #d91b74 100%);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 4px;
+      box-shadow: 0 4px 0 #7a003c, 0 0 12px rgba(255,46,147,0.45);
+      cursor: pointer;
+      transition: transform 0.06s;
+    }
+    .btn-pixel:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7a003c;
+    }
+    .btn-pixel.secondary {
+      background: linear-gradient(180deg, #4da3ff 0%, #1c65d1 100%);
+      box-shadow: 0 4px 0 #0d2f66, 0 0 12px rgba(46,140,255,0.4);
+    }
+    .btn-pixel.secondary:active {
+      box-shadow: 0 1px 0 #0d2f66;
+    }
+
+    #result-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+      background: radial-gradient(circle at 50% 25%, #2d0d4f 0%, #090612 72%);
+    }
+    .res-title {
+      font-size: 16px;
+      color: var(--yellow);
+      text-shadow: 0 3px 0 #9e4700, 0 0 16px rgba(255,46,147,0.7);
+    }
+    .res-rank-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid var(--yellow);
+      background: #140b24;
+      box-shadow: 0 0 22px rgba(255,230,0,0.45), inset 0 0 12px rgba(0,0,0,0.8);
+      font-size: 28px;
+      color: var(--yellow);
+      text-shadow: 0 3px 0 #9e4700;
+    }
+    .res-stats {
+      width: 100%;
+      max-width: 310px;
+      background: linear-gradient(180deg, #1b1130 0%, #10091f 100%);
+      border: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 8.5px;
+      line-height: 2.15;
+      text-align: left;
+      box-shadow: 0 0 18px rgba(0,240,255,0.22), inset 0 0 14px rgba(0,0,0,0.65);
+    }
+    .res-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255,255,255,0.12);
+      padding: 1px 0;
+    }
+    .res-row:last-child { border-bottom: none; }
+    .res-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- MENU PRINCIPAL -->
+    <section id="menu-screen" class="screen">
+      <header class="menu-header">
+        <div class="logo">PIXEL HERO 80s</div>
+        <div class="subtitle">30 CLÁSICOS DE ROCK</div>
+      </header>
+
+      <div class="diff-bar">
+        <button class="diff-btn" data-diff="easy">FÁCIL</button>
+        <button class="diff-btn active" data-diff="normal">NORMAL</button>
+        <button class="diff-btn" data-diff="hard">DIFÍCIL</button>
+      </div>
+
+      <div id="song-list" class="song-list"></div>
+
+      <div class="controls-hint">
+        MÓVIL: PULGARES ABAJO &nbsp;|&nbsp; PC: A S J K o FLECHAS
+      </div>
+    </section>
+
+    <!-- CARGANDO / ANALIZANDO -->
+    <section id="loading-screen" class="screen hidden">
+      <div id="load-song-title" class="logo" style="font-size:13px;"></div>
+      <div id="load-msg" class="load-msg">SINCRONIZANDO RITMO...</div>
+      <div class="spinner-box"><div id="spinner-fill" class="spinner-fill"></div></div>
+      <div id="load-sub" class="load-sub">Analizando batería, bajo y guitarras del MP3...</div>
+      <button id="cancel-load-btn" class="btn-pixel hidden">VOLVER</button>
+    </section>
+
+    <!-- PANTALLA DE JUEGO -->
+    <section id="game-wrap" class="hidden">
+      <div id="hud">
+        <div class="hud-box">
+          <div class="hud-amp-label">SCORE</div>
+          <div class="hud-score" id="hud-score">0</div>
+          <div class="hud-combo">COMBO: <span id="hud-combo">0</span></div>
+          <div class="hud-mult">MULT: x<span id="hud-mult">1</span></div>
+        </div>
+        <div class="hud-right">
+          <div class="rock-meter-wrap">
+            <svg class="rock-meter-svg" viewBox="0 0 100 54" aria-label="Medidor de Rock">
+              <!-- Zonas rojo / amarillo / verde -->
+              <path d="M 10 46 A 40 40 0 0 1 32 10.5" fill="none" stroke="#ff2e4d" stroke-width="11" />
+              <path d="M 32 10.5 A 40 40 0 0 1 68 10.5" fill="none" stroke="#ffe600" stroke-width="11" />
+              <path d="M 68 10.5 A 40 40 0 0 1 90 46" fill="none" stroke="#39ff14" stroke-width="11" />
+              <path d="M 10 46 A 40 40 0 0 1 90 46" fill="none" stroke="#1b1429" stroke-width="2" />
+              <text x="50" y="34" text-anchor="middle" fill="#e5ddf5" font-size="9" font-family="'Press Start 2P', monospace">ROCK</text>
+              <!-- Aguja -->
+              <g id="rock-needle" style="transform: rotate(22deg);">
+                <line x1="50" y1="46" x2="50" y2="11" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                <line x1="50" y1="46" x2="50" y2="11" stroke="#222" stroke-width="1" stroke-linecap="round" />
+                <circle cx="50" cy="46" r="5" fill="#d0c8e0" stroke="#120d1d" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <div id="demo-badge" class="hidden">DEMO</div>
+            <button id="exit-btn">SALIR</button>
+          </div>
+        </div>
+      </div>
+      <canvas id="gameCanvas"></canvas>
+      <div id="touch-pads">
+        <div class="pad" data-lane="0">A</div>
+        <div class="pad" data-lane="1">S</div>
+        <div class="pad" data-lane="2">J</div>
+        <div class="pad" data-lane="3">K</div>
+      </div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section id="result-screen" class="screen hidden">
+      <div class="res-title" id="res-title">¡SHOW TERMINADO!</div>
+      <div id="res-song" style="font-size:7.5px; color:var(--cyan); line-height:1.5; max-width:300px;"></div>
+      <div class="res-rank-wrap" id="res-rank">A</div>
+      <div class="res-stats">
+        <div class="res-row"><span>PUNTAJE:</span><span id="res-score" style="color:var(--yellow);">0</span></div>
+        <div class="res-row"><span>MAX COMBO:</span><span id="res-combo">0</span></div>
+        <div class="res-row"><span>PRECISIÓN:</span><span id="res-acc">0%</span></div>
+        <div class="res-row"><span>PERFECT:</span><span id="res-perf" style="color:var(--green);">0</span></div>
+        <div class="res-row"><span>GOOD:</span><span id="res-good" style="color:var(--yellow);">0</span></div>
+        <div class="res-row"><span>MISS:</span><span id="res-miss" style="color:var(--red);">0</span></div>
+      </div>
+      <div class="res-actions">
+        <button id="retry-btn" class="btn-pixel">OTRA VEZ</button>
+        <button id="menu-btn" class="btn-pixel secondary">MENÚ</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // LISTA DE 30 CANCIONES (ubicadas en carpeta canciones/)
+    // =========================================================
+    const SONGS = [
+      { id: "01", title: "Sweet Child O' Mine", artist: "Guns N' Roses", file: "canciones/01.mp3" },
+      { id: "02", title: "Back In Black", artist: "AC/DC", file: "canciones/02.mp3" },
+      { id: "03", title: "We're Not Gonna Take It", artist: "Twisted Sister", file: "canciones/03.mp3" },
+      { id: "04", title: "Breaking The Law", artist: "Judas Priest", file: "canciones/04.mp3" },
+      { id: "05", title: "Talk Dirty To Me", artist: "Poison", file: "canciones/05.mp3" },
+      { id: "06", title: "Rock You Like A Hurricane", artist: "Scorpions", file: "canciones/06.mp3" },
+      { id: "07", title: "Dream Warriors", artist: "Dokken", file: "canciones/07.mp3" },
+      { id: "08", title: "Sharp Dressed Man", artist: "ZZ Top", file: "canciones/08.mp3" },
+      { id: "09", title: "Madalaine", artist: "Winger", file: "canciones/09.mp3" },
+      { id: "10", title: "Sweet Lady Luck", artist: "Whitesnake", file: "canciones/10.mp3" },
+      { id: "11", title: "Modern Day Cowboy", artist: "Tesla", file: "canciones/11.mp3" },
+      { id: "12", title: "Eye Of The Tiger", artist: "Survivor", file: "canciones/12.mp3" },
+      { id: "13", title: "Since You've Been Gone", artist: "Rainbow", file: "canciones/13.mp3" },
+      { id: "14", title: "Waiting for a Girl Like You", artist: "Foreigner", file: "canciones/14.mp3" },
+      { id: "15", title: "Holy Diver", artist: "Dio", file: "canciones/15.mp3" },
+      { id: "16", title: "Round and Round", artist: "Ratt", file: "canciones/16.mp3" },
+      { id: "17", title: "Cherry Pie", artist: "Warrant", file: "canciones/17.mp3" },
+      { id: "18", title: "Wild Child", artist: "W.A.S.P.", file: "canciones/18.mp3" },
+      { id: "19", title: "Every Breath You Take", artist: "The Police", file: "canciones/19.mp3" },
+      { id: "20", title: "Your Love", artist: "The Outfield", file: "canciones/20.mp3" },
+      { id: "21", title: "Fear of the Dark", artist: "Iron Maiden", file: "canciones/21.mp3" },
+      { id: "22", title: "Enter Sandman", artist: "Metallica", file: "canciones/22.mp3" },
+      { id: "23", title: "Poison", artist: "Alice Cooper", file: "canciones/23.mp3" },
+      { id: "24", title: "Where Is My Mind", artist: "Pixies", file: "canciones/24.mp3" },
+      { id: "25", title: "Ace Of Spades", artist: "Motörhead", file: "canciones/25.mp3" },
+      { id: "26", title: "I Love Rock 'N Roll", artist: "Joan Jett & the Blackhearts", file: "canciones/26.mp3" },
+      { id: "27", title: "Perfect Strangers", artist: "Deep Purple", file: "canciones/27.mp3" },
+      { id: "28", title: "The Kids Aren't Alright", artist: "The Offspring", file: "canciones/28.mp3" },
+      { id: "29", title: "Black Betty", artist: "Ram Jam", file: "canciones/29.mp3" },
+      { id: "30", title: "Bad To The Bone", artist: "George Thorogood & The Destroyers", file: "canciones/30.mp3" }
+    ];
+
+    const LANE_COLORS = ['#39ff14', '#ff2e4d', '#ffe600', '#2e8cff'];
+    const LANE_DARK_COLORS = ['#116e00', '#80071a', '#8c7200', '#0a3a80'];
+    const KEY_MAP = {
+      'a': 0, 'arrowleft': 0,
+      's': 1, 'arrowdown': 1,
+      'j': 2, 'arrowup': 2,
+      'k': 3, 'arrowright': 3
+    };
+
+    const DIFF_CONFIG = {
+      easy:   { minGap: 0.42, threshold: 1.48, speed: 1.35, leadTime: 2.1 },
+      normal: { minGap: 0.25, threshold: 1.32, speed: 1.75, leadTime: 1.7 },
+      hard:   { minGap: 0.14, threshold: 1.20, speed: 2.25, leadTime: 1.35 }
+    };
+
+    // Estado global
+    let currentDiff = 'normal';
+    let currentSong = null;
+    let audioCtx = null;
+    let audioBuffer = null;
+    let sourceNode = null;
+    let startTime = 0;
+    let isPlaying = false;
+    let isDemoMode = false;
+    let rafId = null;
+
+    let notes = [];
+    let particles = [];
+    let feedbacks = [];
+    let lanePressed = [false, false, false, false];
+    let laneFlash = [0, 0, 0, 0];
+    let screenShake = 0;
+    let stagePulse = 0;
+
+    let score = 0, combo = 0, maxCombo = 0;
+    let perfects = 0, goods = 0, misses = 0;
+    let rockMeter = 65; // 0 a 100
+    let activeSustains = [null, null, null, null];
+    let lastFrameTime = 0;
+
+    // DOM
+    const menuScreen = document.getElementById('menu-screen');
+    const loadingScreen = document.getElementById('loading-screen');
+    const gameWrap = document.getElementById('game-wrap');
+    const resultScreen = document.getElementById('result-screen');
+    const songListEl = document.getElementById('song-list');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const pads = document.querySelectorAll('.pad');
+    const demoBadge = document.getElementById('demo-badge');
+    const rockNeedle = document.getElementById('rock-needle');
+
+    // Guardar/leer récords en localStorage
+    function getBest(songId) {
+      try { return JSON.parse(localStorage.getItem(`ph80_${songId}_${currentDiff}`)) || null; }
+      catch { return null; }
+    }
+    function saveBest(songId, newScore, newAcc) {
+      const prev = getBest(songId);
+      const roundedScore = Math.floor(newScore);
+      if (!prev || roundedScore > Math.floor(prev.score)) {
+        try {
+          localStorage.setItem(`ph80_${songId}_${currentDiff}`, JSON.stringify({ score: roundedScore, acc: newAcc }));
+        } catch {}
+      }
+    }
+
+    // Renderizar menú como galería de CDs girando pixel art
+    const CD_PALETTES = [
+      ['#ff2e93', '#00f0ff'],
+      ['#ffe600', '#ff2e4d'],
+      ['#39ff14', '#2e8cff'],
+      ['#ff7b00', '#ff2e93'],
+      ['#00f0ff', '#a259ff'],
+      ['#ff2e4d', '#ffe600']
+    ];
+    function renderSongList() {
+      songListEl.innerHTML = '';
+      SONGS.forEach((song, idx) => {
+        const best = getBest(song.id);
+        const [c1, c2] = CD_PALETTES[idx % CD_PALETTES.length];
+        const card = document.createElement('div');
+        card.className = 'song-card';
+        card.style.setProperty('--cd-c1', c1);
+        card.style.setProperty('--cd-c2', c2);
+        const spinDelay = -(idx * 0.45) + 's';
+        card.innerHTML = `
+          <div class="song-num">#${song.id}</div>
+          <div class="cd-disc" style="animation-delay:${spinDelay};"></div>
+          <div class="song-info">
+            <div class="song-title">${song.title}</div>
+            <div class="song-artist">${song.artist}</div>
+          </div>
+          <div class="song-best">${best ? `${Math.floor(best.score)} (${best.acc}%)` : '---'}</div>
+        `;
+        card.addEventListener('click', () => startSong(song));
+        songListEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDiff = btn.dataset.diff;
+        renderSongList();
+      });
+    });
+
+    // =========================================================
+    // ANALIZADOR DE RITMO AUTOMÁTICO (Incluye notas largas)
+    // =========================================================
+    function buildChartFromBuffer(buffer, diffKey) {
+      const cfg = DIFF_CONFIG[diffKey];
+      const sr = buffer.sampleRate;
+      const ch0 = buffer.getChannelData(0);
+      const ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : ch0;
+
+      const winSec = 0.02;
+      const winSize = Math.floor(sr * winSec);
+      const totalWins = Math.floor(ch0.length / winSize);
+      const energies = new Float32Array(totalWins);
+      const diffs = new Float32Array(totalWins);
+
+      let prevLow = 0;
+      for (let i = 0; i < totalWins; i++) {
+        let sum = 0;
+        let lowSum = 0;
+        const offset = i * winSize;
+        for (let j = 0; j < winSize; j += 2) {
+          const s = (ch0[offset + j] + ch1[offset + j]) * 0.5;
+          sum += s * s;
+          lowSum += s;
+        }
+        const rms = Math.sqrt(sum / (winSize / 2));
+        energies[i] = rms;
+        const avgLow = Math.abs(lowSum / (winSize / 2));
+        diffs[i] = Math.abs(avgLow - prevLow);
+        prevLow = avgLow;
+      }
+
+      const generated = [];
+      let lastTime = -1;
+      let lastLane = 0;
+      const historyWins = 45;
+
+      for (let i = historyWins; i < totalWins - 10; i++) {
+        const t = (i * winSize) / sr;
+        if (t < 1.2) continue;
+
+        let localSum = 0;
+        for (let k = i - historyWins; k < i; k++) localSum += energies[k];
+        const localAvg = localSum / historyWins;
+
+        const isPeak = energies[i] > localAvg * cfg.threshold &&
+                       energies[i] >= energies[i - 1] &&
+                       energies[i] > energies[i + 1] &&
+                       energies[i] > 0.06;
+
+        if (isPeak && (t - lastTime) >= cfg.minGap) {
+          const ratio = energies[i] / (localAvg + 0.001);
+          let lane;
+          if (ratio > 2.0) lane = (lastLane + 2) % 4;
+          else if (ratio > 1.55) lane = (lastLane + 1) % 4;
+          else if (diffs[i] > 0.02) lane = (lastLane + 3) % 4;
+          else lane = Math.floor((t * 3.7 + ratio * 2.1) % 4);
+
+          if (lane === lastLane && (t - lastTime) < 0.35) {
+            lane = (lane + 1) % 4;
+          }
+
+          // Detección de nota larga (sustain): si la energía se mantiene elevada
+          let sustainWins = 0;
+          const maxSustainWins = Math.floor(1.8 / winSec);
+          const sustainThreshold = Math.max(energies[i] * 0.56, localAvg * 1.05);
+          for (let s = i + 2; s < Math.min(totalWins - 2, i + maxSustainWins); s++) {
+            if (energies[s] >= sustainThreshold) {
+              sustainWins++;
+            } else {
+              break;
+            }
+          }
+          const rawDuration = sustainWins * winSec;
+          const duration = rawDuration >= 0.35 ? Math.min(1.8, rawDuration) : 0;
+
+          generated.push({
+            time: t,
+            lane,
+            duration,
+            hit: false,
+            missed: false,
+            holdActive: false,
+            holdBroken: false
+          });
+          lastTime = t + (duration > 0 ? Math.min(0.28, duration * 0.4) : 0);
+          lastLane = lane;
+
+          if (diffKey === 'hard' && duration === 0 && ratio > 2.2 && Math.random() > 0.55) {
+            generated.push({
+              time: t,
+              lane: (lane + 2) % 4,
+              duration: 0,
+              hit: false,
+              missed: false,
+              holdActive: false,
+              holdBroken: false
+            });
+          }
+        }
+      }
+      return generated;
+    }
+
+    // =========================================================
+    // SINTETIZADOR DEMO ROCK 80s (con notas largas incluidas)
+    // =========================================================
+    async function createDemoRockAudioAndChart(song, diffKey) {
+      const songIdx = Math.max(0, parseInt(song.id, 10) - 1);
+      const bpm = 114 + (songIdx % 5) * 6;
+      const beatSec = 60 / bpm;
+      const duration = 36;
+      const sampleRate = 44100;
+
+      const offlineCtx = new OfflineAudioContext(1, Math.floor(sampleRate * duration), sampleRate);
+
+      const shaper = offlineCtx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i * 2) / 256 - 1;
+        curve[i] = Math.tanh(x * 4.5);
+      }
+      shaper.curve = curve;
+
+      const masterGain = offlineCtx.createGain();
+      masterGain.gain.value = 0.55;
+      masterGain.connect(offlineCtx.destination);
+      shaper.connect(masterGain);
+
+      const noiseLen = Math.floor(sampleRate * 0.2);
+      const noiseBuf = offlineCtx.createBuffer(1, noiseLen, sampleRate);
+      const nd = noiseBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+
+      const rootSets = [
+        [110.0, 110.0, 130.8, 146.8, 110.0, 110.0, 164.8, 146.8],
+        [82.41, 82.41, 98.00, 110.0, 82.41, 82.41, 123.5, 110.0],
+        [98.00, 98.00, 116.5, 130.8, 98.00, 98.00, 146.8, 130.8]
+      ];
+      const roots = rootSets[songIdx % rootSets.length];
+
+      const chart = [];
+      const totalBeats = Math.floor((duration - 1.2) / beatSec);
+
+      for (let b = 0; b < totalBeats; b++) {
+        const t = 1.2 + b * beatSec;
+        const step = b % 8;
+
+        if (step % 2 === 0) {
+          const osc = offlineCtx.createOscillator();
+          const g = offlineCtx.createGain();
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(40, t + 0.14);
+          g.gain.setValueAtTime(0.95, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.22);
+
+          // Cada 8 tiempos agregamos una nota larga (sustain) de guitarra
+          const isSustain = (step === 0 || step === 4) && b % 4 === 0;
+          const noteDur = isSustain ? Math.min(1.3, beatSec * 1.65) : 0;
+          chart.push({
+            time: t,
+            lane: step === 0 ? 0 : 2,
+            duration: noteDur,
+            hit: false,
+            missed: false,
+            holdActive: false,
+            holdBroken: false
+          });
+        }
+
+        if (step % 2 === 1) {
+          const ns = offlineCtx.createBufferSource();
+          ns.buffer = noiseBuf;
+          const filter = offlineCtx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 950;
+          const g = offlineCtx.createGain();
+          g.gain.setValueAtTime(0.55, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          ns.connect(filter);
+          filter.connect(g);
+          g.connect(masterGain);
+          ns.start(t);
+          ns.stop(t + 0.18);
+
+          if (diffKey !== 'easy' || step === 3 || step === 7) {
+            const isLongSnare = step === 7 && diffKey !== 'easy';
+            chart.push({
+              time: t,
+              lane: step === 1 || step === 5 ? 1 : 3,
+              duration: isLongSnare ? beatSec * 0.9 : 0,
+              hit: false,
+              missed: false,
+              holdActive: false,
+              holdBroken: false
+            });
+          }
+        }
+
+        const freq = roots[step];
+        const chordDur = (step === 0 || step === 4) ? beatSec * 1.55 : beatSec * 0.85;
+        [1, 1.5].forEach(ratio => {
+          const osc = offlineCtx.createOscillator();
+          const g = offlineCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq * ratio, t);
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + chordDur);
+          osc.connect(g);
+          g.connect(shaper);
+          osc.start(t);
+          osc.stop(t + chordDur + 0.05);
+        });
+
+        if (diffKey === 'hard' && b % 2 === 0) {
+          const tHalf = t + beatSec * 0.5;
+          if (tHalf < duration - 0.5) {
+            chart.push({
+              time: tHalf,
+              lane: (b + 1) % 4,
+              duration: 0,
+              hit: false,
+              missed: false,
+              holdActive: false,
+              holdBroken: false
+            });
+          }
+        }
+      }
+
+      const renderedBuffer = await offlineCtx.startRendering();
+      return { buffer: renderedBuffer, chart };
+    }
+
+    async function startSong(song) {
+      if (!song) {
+        loadingScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        menuScreen.classList.remove('hidden');
+        return;
+      }
+      currentSong = song;
+      isDemoMode = false;
+      menuScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      loadingScreen.classList.remove('hidden');
+      document.getElementById('cancel-load-btn').classList.add('hidden');
+      document.getElementById('load-song-title').textContent = `${song.artist} - ${song.title}`;
+      document.getElementById('load-msg').textContent = 'CARGANDO MP3...';
+      document.getElementById('load-sub').textContent = `Leyendo ${song.file}`;
+      const fill = document.getElementById('spinner-fill');
+      fill.style.width = '20%';
+
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+        // Intenta cargar el MP3 real desde canciones/XX.mp3 (para GitHub Pages)
+        const resp = await fetch(song.file);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        fill.style.width = '50%';
+
+        const arrayBuf = await resp.arrayBuffer();
+        document.getElementById('load-msg').textContent = 'SINCRONIZANDO NOTAS...';
+        fill.style.width = '75%';
+
+        audioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+        notes = buildChartFromBuffer(audioBuffer, currentDiff);
+        fill.style.width = '100%';
+
+        setTimeout(() => launchGameplay(), 180);
+      } catch (err) {
+        // Fallback automático a audio rock 80s sintetizado para previsualización sin MP3
+        try {
+          isDemoMode = true;
+          document.getElementById('load-msg').textContent = 'MODO DEMO (SIN MP3)';
+          document.getElementById('load-sub').textContent =
+            'Generando pista Rock 80s sintetizada para probar el juego...';
+          fill.style.width = '65%';
+
+          const demo = await createDemoRockAudioAndChart(song, currentDiff);
+          audioBuffer = demo.buffer;
+          notes = demo.chart;
+          fill.style.width = '100%';
+
+          setTimeout(() => launchGameplay(), 220);
+        } catch (demoErr) {
+          document.getElementById('load-msg').textContent = 'ERROR DE AUDIO';
+          document.getElementById('load-sub').textContent =
+            'Toca VOLVER y prueba nuevamente.';
+          document.getElementById('cancel-load-btn').classList.remove('hidden');
+        }
+      }
+    }
+
+    document.getElementById('cancel-load-btn').addEventListener('click', () => {
+      loadingScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
+
+    function resizeCanvas() {
+      const rect = gameWrap.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width));
+      canvas.height = Math.max(480, Math.floor(rect.height));
+    }
+
+    function launchGameplay() {
+      loadingScreen.classList.add('hidden');
+      gameWrap.classList.remove('hidden');
+      demoBadge.classList.toggle('hidden', !isDemoMode);
+      resizeCanvas();
+
+      score = 0; combo = 0; maxCombo = 0;
+      perfects = 0; goods = 0; misses = 0;
+      rockMeter = 65;
+      activeSustains = [null, null, null, null];
+      particles = []; feedbacks = [];
+      lanePressed = [false, false, false, false];
+      laneFlash = [0, 0, 0, 0];
+      updateHud();
+
+      if (sourceNode) {
+        try { sourceNode.stop(); } catch {}
+      }
+      sourceNode = audioCtx.createBufferSource();
+      sourceNode.buffer = audioBuffer;
+      sourceNode.connect(audioCtx.destination);
+      sourceNode.onended = () => {
+        if (isPlaying) finishSong();
+      };
+
+      startTime = audioCtx.currentTime + 0.1;
+      lastFrameTime = audioCtx.currentTime;
+      sourceNode.start(startTime);
+      isPlaying = true;
+      loop();
+    }
+
+    function stopGame() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (sourceNode) {
+        try { sourceNode.stop(); } catch {}
+        sourceNode = null;
+      }
+    }
+
+    document.getElementById('exit-btn').addEventListener('click', () => {
+      stopGame();
+      gameWrap.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      renderSongList();
+    });
+
+    function finishSong() {
+      stopGame();
+      gameWrap.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const finalScore = Math.floor(score);
+      const total = perfects + goods + misses;
+      const acc = total > 0 ? Math.round(((perfects + goods * 0.65) / total) * 100) : 0;
+      saveBest(currentSong.id, finalScore, acc);
+
+      let rank = 'D';
+      let rankColor = '#ff2e4d';
+      if (acc >= 92) { rank = 'S'; rankColor = '#ffe600'; }
+      else if (acc >= 80) { rank = 'A'; rankColor = '#39ff14'; }
+      else if (acc >= 65) { rank = 'B'; rankColor = '#00f0ff'; }
+      else if (acc >= 45) { rank = 'C'; rankColor = '#ff9900'; }
+
+      const rankEl = document.getElementById('res-rank');
+      rankEl.textContent = rank;
+      rankEl.style.color = rankColor;
+      rankEl.style.borderColor = rankColor;
+
+      document.getElementById('res-song').textContent =
+        `${currentSong.artist} - ${currentSong.title}` + (isDemoMode ? ' (DEMO)' : '');
+      document.getElementById('res-score').textContent = finalScore.toLocaleString('es-AR');
+      document.getElementById('res-combo').textContent = maxCombo;
+      document.getElementById('res-acc').textContent = `${acc}%`;
+      document.getElementById('res-perf').textContent = perfects;
+      document.getElementById('res-good').textContent = goods;
+      document.getElementById('res-miss').textContent = misses;
+    }
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      if (currentSong) startSong(currentSong);
+      else {
+        resultScreen.classList.add('hidden');
+        menuScreen.classList.remove('hidden');
+        renderSongList();
+      }
+    });
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      renderSongList();
+    });
+
+    function getMultiplier() {
+      if (combo >= 30) return 8;
+      if (combo >= 20) return 4;
+      if (combo >= 10) return 2;
+      return 1;
+    }
+
+    function updateHud() {
+      document.getElementById('hud-score').textContent = Math.floor(score);
+      document.getElementById('hud-combo').textContent = combo;
+      document.getElementById('hud-mult').textContent = getMultiplier();
+      // Rotación de la aguja del medidor ROCK (-70deg rojo -> +70deg verde)
+      const angle = -70 + (rockMeter / 100) * 140;
+      if (rockNeedle) rockNeedle.style.transform = `rotate(${angle}deg)`;
+    }
+
+    // =========================================================
+    // CONTROLES (Teclado + Multitouch móvil + Sustains)
+    // =========================================================
+    function triggerLane(lane) {
+      if (!isPlaying) return;
+      lanePressed[lane] = true;
+      laneFlash[lane] = 1;
+      pads[lane].classList.add('pressed');
+
+      const now = audioCtx.currentTime - startTime;
+      const perfWindow = 0.085;
+      const goodWindow = 0.165;
+
+      let bestNote = null;
+      let bestDelta = Infinity;
+
+      for (const n of notes) {
+        if (n.hit || n.missed || n.lane !== lane) continue;
+        const delta = Math.abs(n.time - now);
+        if (delta <= goodWindow && delta < bestDelta) {
+          bestDelta = delta;
+          bestNote = n;
+        }
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const hitY = h * 0.78;
+      const x = getLaneX(lane, (hitY - h * 0.28) / (h - h * 0.28), w);
+
+      if (bestNote) {
+        bestNote.hit = true;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        const mult = getMultiplier();
+        stagePulse = 1;
+
+        if (bestDelta <= perfWindow) {
+          perfects++;
+          score += 300 * mult;
+          rockMeter = Math.min(100, rockMeter + 4.5);
+          feedbacks.push({ text: 'PERFECT!', color: '#39ff14', y: hitY - 46, life: 1 });
+          spawnHitExplosion(x, hitY, LANE_COLORS[lane], 18);
+        } else {
+          goods++;
+          score += 150 * mult;
+          rockMeter = Math.min(100, rockMeter + 2.5);
+          feedbacks.push({ text: 'GOOD', color: '#ffe600', y: hitY - 46, life: 1 });
+          spawnHitExplosion(x, hitY, LANE_COLORS[lane], 11);
+        }
+
+        if (bestNote.duration > 0) {
+          bestNote.holdActive = true;
+          activeSustains[lane] = bestNote;
+        }
+        updateHud();
+      }
+    }
+
+    function releaseLane(lane) {
+      lanePressed[lane] = false;
+      pads[lane].classList.remove('pressed');
+      if (activeSustains[lane]) {
+        const sNote = activeSustains[lane];
+        const now = audioCtx ? (audioCtx.currentTime - startTime) : 0;
+        if (now < sNote.time + sNote.duration - 0.12) {
+          sNote.holdActive = false;
+          sNote.holdBroken = true;
+        }
+        activeSustains[lane] = null;
+      }
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.repeat) return;
+      const lane = KEY_MAP[e.key.toLowerCase()];
+      if (lane !== undefined) {
+        e.preventDefault();
+        triggerLane(lane);
+      }
+    });
+    window.addEventListener('keyup', e => {
+      const lane = KEY_MAP[e.key.toLowerCase()];
+      if (lane !== undefined) releaseLane(lane);
+    });
+
+    pads.forEach(pad => {
+      const lane = parseInt(pad.dataset.lane, 10);
+      pad.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        triggerLane(lane);
+      });
+      pad.addEventListener('pointerup', e => {
+        e.preventDefault();
+        releaseLane(lane);
+      });
+      pad.addEventListener('pointercancel', () => releaseLane(lane));
+      pad.addEventListener('pointerleave', () => releaseLane(lane));
+    });
+
+    // =========================================================
+    // RENDER: FONDO PSICODÉLICO + ESCENARIO + GEMAS 3D GH
+    // =========================================================
+    function getLaneX(lane, progress, w) {
+      const topWidth = w * 0.28;
+      const botWidth = w * 0.94;
+      const curWidth = topWidth + (botWidth - topWidth) * progress;
+      const left = (w - curWidth) / 2;
+      const laneW = curWidth / 4;
+      return left + laneW * (lane + 0.5);
+    }
+
+    function getPerspectiveY(dt, leadTime, horizonY, hitY) {
+      const linearP = 1 - (dt / leadTime);
+      const p = Math.pow(Math.max(0, linearP), 1.48);
+      return { y: horizonY + (hitY - horizonY) * p, p };
+    }
+
+    function spawnHitExplosion(x, y, color, count) {
+      // Chispas doradas y del color del carril
+      for (let i = 0; i < count; i++) {
+        const isGold = i % 3 === 0;
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 11,
+          vy: (Math.random() - 1.25) * 10,
+          size: 3 + Math.random() * 5,
+          color: isGold ? '#ffe66d' : color,
+          life: 1
+        });
+      }
+      // Anillo de luz expansivo
+      particles.push({
+        isRing: true,
+        x, y,
+        r: 12,
+        maxR: 48,
+        color: '#fff',
+        life: 1
+      });
+    }
+
+    function drawPsychedelicBackground(w, h, now) {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#0f0424');
+      bgGrad.addColorStop(0.42, '#24083f');
+      bgGrad.addColorStop(0.75, '#0b1936');
+      bgGrad.addColorStop(1, '#1a0626');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Túnel / anillos psicodélicos sutiles que respiran con el ritmo
+      const cx = w / 2;
+      const cy = h * 0.28;
+      ctx.save();
+      for (let i = 0; i < 6; i++) {
+        const phase = ((now * 0.22) + i / 6) % 1;
+        const radius = 24 + phase * Math.max(w, h) * 0.72;
+        const alpha = (1 - phase) * (0.09 + stagePulse * 0.06);
+        const hue = (275 + i * 38 + now * 18) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 90%, 62%, ${alpha})`;
+        ctx.lineWidth = 4 + (1 - phase) * 8;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, radius * 1.15, radius * 0.72, Math.sin(now * 0.3 + i) * 0.08, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Ondas sinusoidales cromáticas suaves
+      for (let wave = 0; wave < 3; wave++) {
+        const hue = (305 + wave * 55 + now * 14) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 95%, 65%, 0.085)`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const baseY = h * (0.38 + wave * 0.2);
+        for (let x = 0; x <= w; x += 18) {
+          const y = baseY + Math.sin(x * 0.014 + now * (0.8 + wave * 0.25) + wave * 2) * (18 + stagePulse * 8);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawStage(w, h, now) {
+      const horizonY = h * 0.28;
+
+      // Estructura metálica superior (Truss)
+      ctx.fillStyle = '#181424';
+      ctx.fillRect(0, 0, w, 16);
+      ctx.strokeStyle = '#4e4766';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < w; x += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0); ctx.lineTo(x + 11, 16);
+        ctx.lineTo(x + 22, 0);
+        ctx.stroke();
+      }
+
+      // Reflectores 80s barriendo el estadio
+      for (let i = 0; i < 5; i++) {
+        const bx = (w / 6) * (i + 1);
+        const angle = Math.sin(now * 1.8 + i * 1.25) * 0.36;
+        ctx.save();
+        ctx.translate(bx, 14);
+        // Carcasa del foco
+        ctx.fillStyle = '#2b2538';
+        ctx.fillRect(-7, -4, 14, 10);
+        ctx.rotate(angle);
+        const lightColor = i % 3 === 0 ? '255,46,147' : (i % 3 === 1 ? '0,240,255' : '255,204,0');
+        ctx.fillStyle = `rgba(${lightColor},${0.13 + stagePulse * 0.14})`;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(64, horizonY + 35);
+        ctx.lineTo(-64, horizonY + 35);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Torres de amplificadores tipo Marshall apilados
+      const drawAmpStack = (x, y) => {
+        ctx.fillStyle = '#111018';
+        ctx.fillRect(x, y, 52, 76);
+        ctx.strokeStyle = '#3b374a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, 52, 76);
+        // 2 gabinetes con rejilla y logo dorado
+        for (let r = 0; r < 2; r++) {
+          const gy = y + 6 + r * 35;
+          ctx.fillStyle = '#22202d';
+          ctx.fillRect(x + 5, gy, 42, 29);
+          // Perillas / franja dorada
+          ctx.fillStyle = '#d4a62a';
+          ctx.fillRect(x + 5, gy, 42, 4);
+          ctx.fillStyle = '#fff5cc';
+          ctx.fillRect(x + 17, gy + 12, 18, 4);
+        }
+      };
+      drawAmpStack(6, horizonY - 76);
+      drawAmpStack(w - 58, horizonY - 76);
+
+      // Batería pixelada central en el fondo
+      const dcx = w / 2;
+      const dcy = horizonY - 22;
+      ctx.fillStyle = '#1e192c';
+      ctx.beginPath();
+      ctx.arc(dcx, dcy, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#c8c0d8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ff2e93';
+      ctx.fillRect(dcx - 6, dcy - 2, 12, 4);
+      // Platillos dorados
+      ctx.fillStyle = '#f5c742';
+      ctx.fillRect(dcx - 32, dcy - 22, 16, 3);
+      ctx.fillRect(dcx + 16, dcy - 22, 16, 3);
+
+      // Llamaradas sutiles en la base cuando el combo es alto
+      if (combo >= 10) {
+        const intensity = Math.min(1, combo / 30);
+        for (let f = 0; f < 4; f++) {
+          const fx = f < 2 ? 22 + f * 32 : w - 54 + (f - 2) * 32;
+          const fh = 18 + Math.sin(now * 18 + f * 2) * 10 + intensity * 26;
+          const fGrad = ctx.createLinearGradient(fx, horizonY, fx, horizonY - fh);
+          fGrad.addColorStop(0, 'rgba(255,90,0,0.85)');
+          fGrad.addColorStop(1, 'rgba(255,230,0,0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.moveTo(fx - 12, horizonY);
+          ctx.lineTo(fx, horizonY - fh);
+          ctx.lineTo(fx + 12, horizonY);
+          ctx.fill();
+        }
+      }
+
+      // Público saltando con manos/cuernos rockeros
+      const crowdCount = Math.floor(w / 14);
+      for (let i = 0; i < crowdCount; i++) {
+        const bounce = Math.abs(Math.sin(now * 7.5 + i * 0.7)) * (4 + stagePulse * 9);
+        ctx.fillStyle = i % 3 === 0 ? '#180a2b' : '#0b0517';
+        const px = i * 14;
+        ctx.fillRect(px, horizonY - 12 - bounce, 10, 14);
+        ctx.fillRect(px + 2, horizonY - 18 - bounce, 6, 6);
+        if (i % 4 === 1) {
+          // Brazos en alto haciendo cuernos
+          ctx.fillRect(px - 2, horizonY - 22 - bounce, 2, 10);
+          ctx.fillRect(px + 10, horizonY - 22 - bounce, 2, 10);
+        }
+      }
+    }
+
+    function drawReceptor3D(x, y, lane, pressed) {
+      const rx = 28;
+      const ry = 13;
+      const color = LANE_COLORS[lane];
+      const dark = LANE_DARK_COLORS[lane];
+
+      ctx.save();
+      ctx.translate(x, y + (pressed ? 3 : 0));
+
+      // Sombra / base metálica
+      ctx.fillStyle = '#09070d';
+      ctx.beginPath();
+      ctx.ellipse(0, 5, rx + 3, ry + 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Anillo metálico cromado exterior
+      ctx.fillStyle = pressed ? color : '#3f3a4f';
+      ctx.strokeStyle = pressed ? '#fff' : '#b7b0c9';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Borde de color del carril
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx - 4, ry - 2.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Centro oscuro hundido (se ilumina al presionar)
+      ctx.fillStyle = pressed ? '#ffffff' : dark;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, rx - 10, ry - 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!pressed) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.beginPath();
+        ctx.ellipse(0, 1.5, rx - 13, ry - 6.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawGem3D(x, y, scale, lane, isSustaining) {
+      const rx = 25 * scale;
+      const ry = 11.5 * scale;
+      const color = LANE_COLORS[lane];
+      const dark = LANE_DARK_COLORS[lane];
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (isSustaining) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+      }
+
+      // Base cilíndrica oscura en 3D
+      ctx.fillStyle = '#0d0b12';
+      ctx.beginPath();
+      ctx.ellipse(0, 5.5 * scale, rx * 1.04, ry * 1.02, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Aro inferior metálico / borde brillante
+      ctx.fillStyle = dark;
+      ctx.strokeStyle = '#e8e8e8';
+      ctx.lineWidth = Math.max(1.2, 2 * scale);
+      ctx.beginPath();
+      ctx.ellipse(0, 2.5 * scale, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cuerpo principal del disco de color intenso
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.94, ry * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tapa blanca elevada en el centro con reflejo de luz (estilo Guitar Hero)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, -1.6 * scale, rx * 0.56, ry * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.16, -3 * scale, rx * 0.24, ry * 0.16, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSustainTail(note, now, cfg, horizonY, hitY, w) {
+      if (note.duration <= 0 || note.holdBroken) return;
+
+      const tailStart = Math.max(now, note.time);
+      const tailEnd = note.time + note.duration;
+      if (tailEnd <= now) return;
+
+      const dtHead = tailStart - now;
+      const dtTail = tailEnd - now;
+      const clampedTailDt = Math.min(cfg.leadTime, dtTail);
+
+      const head = getPerspectiveY(dtHead, cfg.leadTime, horizonY, hitY);
+      const tail = getPerspectiveY(clampedTailDt, cfg.leadTime, horizonY, hitY);
+
+      const xHead = getLaneX(note.lane, (head.y - horizonY) / (canvas.height - horizonY), w);
+      const xTail = getLaneX(note.lane, (tail.y - horizonY) / (canvas.height - horizonY), w);
+
+      const wHead = 5 + head.p * 11;
+      const wTail = 4 + tail.p * 10;
+
+      ctx.save();
+      if (note.holdActive) {
+        ctx.shadowColor = LANE_COLORS[note.lane];
+        ctx.shadowBlur = 16;
+      }
+
+      // Cola gruesa del color del carril
+      ctx.fillStyle = note.holdActive ? LANE_COLORS[note.lane] : LANE_DARK_COLORS[note.lane];
+      ctx.beginPath();
+      ctx.moveTo(xTail - wTail, tail.y);
+      ctx.lineTo(xTail + wTail, tail.y);
+      ctx.lineTo(xHead + wHead, head.y);
+      ctx.lineTo(xHead - wHead, head.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Borde brillante
+      ctx.strokeStyle = LANE_COLORS[note.lane];
+      ctx.lineWidth = note.holdActive ? 3 : 2;
+      ctx.stroke();
+
+      // Núcleo blanco/brillante interior
+      ctx.fillStyle = note.holdActive ? '#ffffff' : 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.moveTo(xTail - wTail * 0.4, tail.y);
+      ctx.lineTo(xTail + wTail * 0.4, tail.y);
+      ctx.lineTo(xHead + wHead * 0.4, head.y);
+      ctx.lineTo(xHead - wHead * 0.4, head.y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function loop() {
+      if (!isPlaying) return;
+      rafId = requestAnimationFrame(loop);
+
+      const curAudioTime = audioCtx.currentTime;
+      const frameDt = Math.min(0.05, Math.max(0.001, curAudioTime - lastFrameTime));
+      lastFrameTime = curAudioTime;
+
+      const now = curAudioTime - startTime;
+      const cfg = DIFF_CONFIG[currentDiff];
+      const w = canvas.width;
+      const h = canvas.height;
+      const horizonY = h * 0.28;
+      const hitY = h * 0.78;
+
+      stagePulse *= 0.88;
+      screenShake *= 0.85;
+
+      // Score continuo y chispas para notas largas (sustains) activas
+      for (let l = 0; l < 4; l++) {
+        const sNote = activeSustains[l];
+        if (!sNote) continue;
+        if (now >= sNote.time + sNote.duration) {
+          sNote.holdActive = false;
+          activeSustains[l] = null;
+          continue;
+        }
+        if (lanePressed[l] && sNote.holdActive) {
+          score += frameDt * 240 * getMultiplier();
+          rockMeter = Math.min(100, rockMeter + frameDt * 4.5);
+          stagePulse = Math.max(stagePulse, 0.55);
+          if (Math.random() < 0.45) {
+            const rx = getLaneX(l, (hitY - horizonY) / (h - horizonY), w);
+            particles.push({
+              x: rx + (Math.random() - 0.5) * 16,
+              y: hitY,
+              vx: (Math.random() - 0.5) * 6,
+              vy: -3 - Math.random() * 5,
+              size: 3 + Math.random() * 3,
+              color: Math.random() > 0.4 ? LANE_COLORS[l] : '#fff',
+              life: 0.7
+            });
+          }
+          updateHud();
+        }
+      }
+
+      ctx.save();
+      if (screenShake > 0.5) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      // 1) Fondo psicodélico animado sutil
+      drawPsychedelicBackground(w, h, now);
+
+      // 2) Escenario de rock 80s detallado
+      drawStage(w, h, now);
+
+      // 3) Autopista oscura semitransparente (fretboard)
+      const topL = (w - w * 0.28) / 2;
+      const topR = w - topL;
+      const botL = (w - w * 0.94) / 2;
+      const botR = w - botL;
+
+      ctx.fillStyle = 'rgba(10, 7, 20, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(topL, horizonY);
+      ctx.lineTo(topR, horizonY);
+      ctx.lineTo(botR, h);
+      ctx.lineTo(botL, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bordes metálicos cromados
+      ctx.strokeStyle = '#d9d9e6';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(topL, horizonY); ctx.lineTo(botL, h);
+      ctx.moveTo(topR, horizonY); ctx.lineTo(botR, h);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#5c586e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(topL + 2, horizonY); ctx.lineTo(botL + 2, h);
+      ctx.moveTo(topR - 2, horizonY); ctx.lineTo(botR - 2, h);
+      ctx.stroke();
+
+      // Trastes metálicos horizontales que bajan al ritmo
+      const fretCount = 6;
+      const fretScroll = (now * cfg.speed) % 1;
+      for (let i = 0; i < fretCount; i++) {
+        const p = Math.pow((i + fretScroll) / fretCount, 1.5);
+        const y = horizonY + (h - horizonY) * p;
+        const fw = w * 0.28 + (w * 0.94 - w * 0.28) * p;
+        ctx.strokeStyle = 'rgba(215, 220, 240, 0.24)';
+        ctx.lineWidth = 1 + p * 2.5;
+        ctx.beginPath();
+        ctx.moveTo((w - fw) / 2, y);
+        ctx.lineTo((w + fw) / 2, y);
+        ctx.stroke();
+      }
+
+      // Cuerdas plateadas convergentes en el centro de cada carril
+      for (let i = 0; i < 4; i++) {
+        const tx = getLaneX(i, 0, w);
+        const bx = getLaneX(i, 1, w);
+        ctx.strokeStyle = 'rgba(220, 225, 240, 0.26)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tx, horizonY);
+        ctx.lineTo(bx, h);
+        ctx.stroke();
+      }
+
+      // 4) Botones receptores 3D (strikeline)
+      const hitProg = (hitY - horizonY) / (h - horizonY);
+      for (let l = 0; l < 4; l++) {
+        const rx = getLaneX(l, hitProg, w);
+        laneFlash[l] *= 0.85;
+        drawReceptor3D(rx, hitY, l, lanePressed[l]);
+      }
+
+      // 5) Colas de notas largas (sustains) detrás de las gemas
+      for (const n of notes) {
+        if (n.missed || n.duration <= 0 || n.holdBroken) continue;
+        if (n.time - now > cfg.leadTime) continue;
+        if (n.time + n.duration < now) continue;
+        drawSustainTail(n, now, cfg, horizonY, hitY, w);
+      }
+
+      // 6) Gemas 3D estilo Guitar Hero
+      for (const n of notes) {
+        if (n.hit || n.missed) continue;
+        const dt = n.time - now;
+
+        if (dt < -0.18) {
+          n.missed = true;
+          misses++;
+          combo = 0;
+          rockMeter = Math.max(0, rockMeter - 7);
+          screenShake = 6;
+          feedbacks.push({ text: 'MISS', color: '#ff2e4d', y: hitY - 34, life: 1 });
+          updateHud();
+          continue;
+        }
+        if (dt > cfg.leadTime) continue;
+
+        const pos = getPerspectiveY(dt, cfg.leadTime, horizonY, hitY);
+        const x = getLaneX(n.lane, (pos.y - horizonY) / (h - horizonY), w);
+        const scale = 0.42 + pos.p * 0.72;
+        drawGem3D(x, pos.y, scale, n.lane, false);
+      }
+
+      // 7) Partículas y anillos de luz
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= 0.05;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = pt.life;
+        if (pt.isRing) {
+          pt.r += (pt.maxR - pt.r) * 0.25;
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = 3 * pt.life;
+          ctx.beginPath();
+          ctx.ellipse(pt.x, pt.y, pt.r, pt.r * 0.48, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.35;
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 8) Textos PERFECT / GOOD / MISS
+      ctx.textAlign = 'center';
+      for (let i = feedbacks.length - 1; i >= 0; i--) {
+        const fb = feedbacks[i];
+        fb.y -= 1.2;
+        fb.life -= 0.04;
+        if (fb.life <= 0) { feedbacks.splice(i, 1); continue; }
+        ctx.globalAlpha = fb.life;
+        ctx.font = '12px "Press Start 2P"';
+        ctx.fillStyle = fb.color;
+        ctx.fillText(fb.text, w / 2, fb.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    window.addEventListener('resize', () => {
+      if (isPlaying) resizeCanvas();
+    });
+
+    renderSongList();
+  </script>
+</body>
+</html>
